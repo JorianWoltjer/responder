@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { xhtmlEmmetExpansion } from './svgEmmet.js'
+import { provideSvgCompletions, xhtmlEmmetExpansion } from './svgEmmet.js'
 
 const XHTML = 'http://www.w3.org/1999/xhtml'
 
@@ -30,4 +30,16 @@ test('does not use HTML Emmet in XML comments or CDATA', () => {
   const cdata = `<html xmlns="${XHTML}"><![CDATA[.test`
   assert.equal(expand('.test', comment), undefined)
   assert.equal(expand('.test', cdata), undefined)
+})
+
+test('does not offer markup Emmet inside a Monaco embedded language', () => {
+  const model = {
+    getLanguageId: () => 'xml',
+    getLanguageIdAtPosition: () => 'javascript'
+  }
+
+  assert.equal(
+    provideSvgCompletions({}, model, { lineNumber: 1, column: 1 }, 'xml'),
+    undefined
+  )
 })

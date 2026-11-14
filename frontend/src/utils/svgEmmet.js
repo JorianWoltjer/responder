@@ -1,5 +1,6 @@
 import { extract } from 'emmet'
 import { expandAbbreviation } from 'emmet-monaco-es'
+import { embeddedLanguageAtPosition } from './embeddedLanguage.js'
 import {
   SVG_NAMESPACE,
   XHTML_NAMESPACE,
@@ -185,7 +186,9 @@ export function svgEmmetExpansions(abbreviation, { syntax = 'html', insideSvg = 
   })
 }
 
-function provideSvgCompletions(monaco, model, position, language) {
+export function provideSvgCompletions(monaco, model, position, language) {
+  if (embeddedLanguageAtPosition(model, position)) return
+
   const markup = markupModelContextAt(model, position, { language })
   if (markup.position !== 'text') return
 

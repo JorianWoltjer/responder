@@ -5,6 +5,7 @@
   import { SNIPPETS } from '@/utils/snippets'
   import { registerSvgAutocomplete } from '@/utils/svgComplete'
   import { registerSvgEmmet } from '@/utils/svgEmmet'
+  import { registerXmlEmbeddedCompletions } from '@/utils/xmlEmbeddedCompletions'
   import { registerXmlEmbeddedLanguages } from '@/utils/xmlEmbeddedLanguages'
   import CsrfPanel from './CsrfPanel.svelte'
   import EditorToolbar from './EditorToolbar.svelte'
@@ -31,6 +32,7 @@
   let selectedByteCount = $state(0)
   let previewUrl = $state('')
   let previewWasOpen = false
+  let codeEditor
   let editorResources = []
 
   let totalBytes = $derived(encoder.encode(code).length)
@@ -118,6 +120,7 @@
   }
 
   function handleEditorMount({ editor, monaco }) {
+    codeEditor = editor
     configureHtmlFormatter(monaco)
     disposeEditorResources()
 
@@ -126,6 +129,7 @@
     monaco.editor.setModelLanguage(editor.getModel(), 'javascript')
     monaco.editor.setModelLanguage(editor.getModel(), 'css')
     registerXmlEmbeddedLanguages(monaco)
+    registerXmlEmbeddedCompletions(monaco)
     monaco.editor.setModelLanguage(editor.getModel(), languageId)
     registerSvgEmmet(monaco)
     registerSvgAutocomplete(monaco)
@@ -166,6 +170,11 @@
 
   function togglePanel(panel) {
     activePanel = activePanel === panel ? null : panel
+  }
+
+  function changeLanguage(nextLanguage) {
+    onlanguagechange?.(nextLanguage)
+    codeEditor?.focus()
   }
 
   function generateCsrf(codeValue) {
@@ -211,7 +220,7 @@
     bind:language
     {activePanel}
     {previewOpen}
-    {onlanguagechange}
+    onlanguagechange={changeLanguage}
     onpanelchange={togglePanel}
     onpreviewtoggle={() => (previewOpen = !previewOpen)}
   />

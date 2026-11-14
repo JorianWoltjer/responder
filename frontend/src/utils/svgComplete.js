@@ -1,4 +1,5 @@
 import svgData from '../../data/svg-completion.js'
+import { embeddedLanguageAtPosition } from './embeddedLanguage.js'
 import {
   SVG_NAMESPACE,
   XHTML_NAMESPACE,
@@ -110,6 +111,8 @@ export function registerSvgAutocomplete(monaco) {
       monaco.languages.registerCompletionItemProvider(language, {
         triggerCharacters: ['<', ' ', '=', '"', "'"],
         provideCompletionItems(model, position) {
+          if (embeddedLanguageAtPosition(model, position)) return
+
           const offset = model.getOffsetAt(position)
           const markup = markupModelContextAt(model, position, { language })
           const items = svgAutocompleteItemsForContext(model.getValue(), offset, markup, language)
