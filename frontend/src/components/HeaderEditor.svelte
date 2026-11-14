@@ -199,8 +199,8 @@
               href={docsUrl}
               target="_blank"
               rel="noreferrer"
-              title="Read documentation on MDN"
-              aria-label={`Read ${row.values[0]} documentation on MDN`}
+              title="Read header documentation"
+              aria-label={`Read ${row.values[0]} documentation`}
             >
               <Icon name="book" size={16} />
             </a>

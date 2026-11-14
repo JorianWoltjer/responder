@@ -19,6 +19,49 @@ test('defines an example for every suggested response header', () => {
   assert.ok(Object.values(HTTP_HEADER_EXAMPLES).every((example) => example.length > 0))
 })
 
+test('includes response headers that browsers actively consume', () => {
+  const browserEffectiveHeaders = [
+    'Content-Encoding',
+    'Content-Language',
+    'Content-Range',
+    'WWW-Authenticate',
+    'Permissions-Policy-Report-Only',
+    'Document-Policy',
+    'Document-Policy-Report-Only',
+    'Require-Document-Policy',
+    'Strict-Transport-Security',
+    'Accept-Ranges',
+    'Access-Control-Max-Age',
+    'Cross-Origin-Embedder-Policy-Report-Only',
+    'Cross-Origin-Opener-Policy-Report-Only',
+    'Alt-Svc',
+    'Age',
+    'Date',
+    'ETag',
+    'Expires',
+    'Last-Modified',
+    'Retry-After',
+    'Vary',
+    'No-Vary-Search',
+    'Accept-CH',
+    'Critical-CH',
+    'Server-Timing',
+    'Integrity-Policy',
+    'Integrity-Policy-Report-Only',
+    'Unencoded-Digest',
+    'Speculation-Rules',
+    'X-DNS-Prefetch-Control',
+    'Use-As-Dictionary',
+    'Activate-Storage-Access',
+    'Supports-Loading-Mode'
+  ]
+
+  assert.deepEqual(
+    browserEffectiveHeaders.filter((header) => !HTTP_HEADERS.includes(header)),
+    []
+  )
+})
+
 test('gets header values case-insensitively', () => {
   assert.deepEqual(getHttpHeaderValues('referrer-policy'), [
     'no-referrer',
@@ -31,6 +74,16 @@ test('gets header values case-insensitively', () => {
     'unsafe-url'
   ])
   assert.deepEqual(getHttpHeaderValues('  X-FRAME-OPTIONS  '), ['DENY', 'SAMEORIGIN'])
+  assert.deepEqual(getHttpHeaderValues('x-content-type-options'), ['nosniff'])
+  assert.deepEqual(getHttpHeaderValues('CONTENT-ENCODING'), [
+    'gzip',
+    'deflate',
+    'br',
+    'zstd',
+    'dcb',
+    'dcz'
+  ])
+  assert.deepEqual(getHttpHeaderValues('no-vary-search'), ['key-order', 'params'])
 })
 
 test('keeps predefined content types free of parameters', () => {
@@ -51,7 +104,7 @@ test('gets header examples case-insensitively', () => {
   assert.equal(getHttpHeaderExample('X-Custom-Header'), '')
 })
 
-test('builds canonical MDN links for recognized headers', () => {
+test('builds documentation links for recognized headers', () => {
   assert.equal(
     getHttpHeaderDocsUrl('  content-type '),
     'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Type'
@@ -59,6 +112,10 @@ test('builds canonical MDN links for recognized headers', () => {
   assert.equal(
     getHttpHeaderDocsUrl('LINK'),
     'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Link'
+  )
+  assert.equal(
+    getHttpHeaderDocsUrl('Document-Policy'),
+    'https://w3c.github.io/webappsec-permissions-policy/document-policy.html'
   )
   assert.equal(getHttpHeaderDocsUrl('X-Custom-Header'), null)
 })

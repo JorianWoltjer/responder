@@ -19,18 +19,54 @@
     { value: 'plain', label: 'Plain text' }
   ]
 
+  let languageSelect = $state()
+
   function changeLanguage(event) {
     language = event.currentTarget.value
     onlanguagechange?.(language)
   }
+
+  // Ctrl+Shift+L is registered as Bitwarden's browser-level autofill command.
+  function handleKeydown(event) {
+    if (
+      (!event.ctrlKey && !event.metaKey) ||
+      !event.altKey ||
+      event.shiftKey ||
+      event.key.toLowerCase() !== 'l'
+    )
+      return
+
+    event.preventDefault()
+    event.stopPropagation()
+    if (event.repeat || !languageSelect) return
+
+    languageSelect.focus()
+    if (typeof languageSelect.showPicker === 'function') {
+      try {
+        languageSelect.showPicker()
+        return
+      } catch {
+        // Fall back to a click when showPicker() is unavailable for this select implementation.
+      }
+    }
+    languageSelect.click()
+  }
 </script>
+
+<svelte:window onkeydowncapture={handleKeydown} />
 
 <div class="editor-bar">
   <div class="editor-actions">
-    <label class="language-select">
+    <label class="language-select" title="Choose editor language (Ctrl+Alt+L)">
       <span class="sr-only">Language</span>
       <Icon name="code" size={17} />
-      <select class="syntax-select" value={language} onchange={changeLanguage}>
+      <select
+        class="syntax-select"
+        value={language}
+        onchange={changeLanguage}
+        aria-keyshortcuts="Control+Alt+L Meta+Alt+L"
+        bind:this={languageSelect}
+      >
         <button type="button">
           <selectedcontent></selectedcontent>
         </button>

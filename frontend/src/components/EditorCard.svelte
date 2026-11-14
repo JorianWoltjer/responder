@@ -5,6 +5,7 @@
   import { SNIPPETS } from '@/utils/snippets'
   import { registerSvgAutocomplete } from '@/utils/svgComplete'
   import { registerSvgEmmet } from '@/utils/svgEmmet'
+  import { registerXmlEmbeddedLanguages } from '@/utils/xmlEmbeddedLanguages'
   import CsrfPanel from './CsrfPanel.svelte'
   import EditorToolbar from './EditorToolbar.svelte'
   import GistPanel from './GistPanel.svelte'
@@ -23,6 +24,9 @@
   } = $props()
 
   const encoder = new TextEncoder()
+  // The default Emmet tokenizer caches Monaco's private tokenization state per model. That
+  // state becomes stale when this editor changes languages and can be null while retokenizing.
+  const emmetOptions = { tokenizer: 'standard' }
 
   let selectedByteCount = $state(0)
   let previewUrl = $state('')
@@ -121,14 +125,15 @@
     const languageId = editor.getModel().getLanguageId()
     monaco.editor.setModelLanguage(editor.getModel(), 'javascript')
     monaco.editor.setModelLanguage(editor.getModel(), 'css')
+    registerXmlEmbeddedLanguages(monaco)
     monaco.editor.setModelLanguage(editor.getModel(), languageId)
     registerSvgEmmet(monaco)
     registerSvgAutocomplete(monaco)
 
     updateSelectedByteCount(editor)
     editorResources = [
-      emmetHTML(monaco),
-      emmetCSS(monaco),
+      emmetHTML(monaco, ['html'], emmetOptions),
+      emmetCSS(monaco, ['css'], emmetOptions),
       editor.onDidChangeCursorSelection(() => updateSelectedByteCount(editor)),
       editor.onDidChangeModelContent(() => updateSelectedByteCount(editor)),
       monaco.editor.addKeybindingRule({

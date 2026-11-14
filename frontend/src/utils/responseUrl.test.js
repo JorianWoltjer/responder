@@ -207,3 +207,14 @@ test('rejects values outside the frontend controls', () => {
   assert.throws(() => parseResponseUrl('/?delay=1s'), /invalid/)
   assert.throws(() => parseResponseUrl('/?delay=300001'), /5 minutes/)
 })
+
+test('loads valid URL paths containing literal or encoded percent characters', () => {
+  assert.equal(parseResponseUrl('/100%.html?body=ok').filename, '100%.html')
+  assert.equal(parseResponseUrl('/folder%2Fpayload.html?body=ok').filename, 'folder%2Fpayload.html')
+  assert.equal(parseResponseUrl('/invalid-%FF.html?body=ok').filename, 'invalid-%FF.html')
+  assert.equal(parseResponseUrl('/payload%2Ehtml?body=ok').filename, 'payload%2Ehtml')
+  assert.equal(parseResponseUrl('/hello%20world.html?body=ok').filename, 'hello world.html')
+
+  const encodedDot = parseResponseUrl('/payload%2Ehtml?body=ok')
+  assert.equal(buildResponsePath(encodedDot), '/payload%2Ehtml?body=ok')
+})

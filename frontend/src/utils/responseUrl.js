@@ -70,11 +70,22 @@ function parseHeaders(searchParams) {
 }
 
 function parseFilename(pathname) {
+  // URL accepts literal percent signs and malformed UTF-8 escape sequences in paths, while
+  // decodeURI throws for both. Escape only incomplete percent sequences first and otherwise
+  // fall back to the URL's encoded pathname so a valid response URL can always be loaded.
+  const decodablePathname = pathname.replace(/%(?![\da-f]{2})/gi, '%25')
+  let decodedPathname
   try {
-    return decodeURIComponent(pathname).replace(/^\/+/, '')
+    decodedPathname = decodeURI(decodablePathname)
   } catch {
-    throw new Error('The response URL contains an invalid path.')
+    return pathname.replace(/^\/+/, '')
   }
+
+  // Keep escapes such as an encoded dot or slash when decoding would change the raw path used
+  // by the backend for content-type inference or would otherwise regenerate a different URL.
+  const decodedUrl = new URL('https://example.com')
+  decodedUrl.pathname = decodedPathname
+  return (decodedUrl.pathname === pathname ? decodedPathname : pathname).replace(/^\/+/, '')
 }
 
 /**
