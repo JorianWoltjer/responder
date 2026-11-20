@@ -5,6 +5,7 @@
   import HeaderEditor from '@/components/HeaderEditor.svelte'
   import ResponseDelivery from '@/components/ResponseDelivery.svelte'
   import ToastRegion from '@/components/ToastRegion.svelte'
+  import { buildCyberChefUrl, getTextControlSelection } from '@/utils/cyberChef'
   import { getContentTypeForExtension, getContentTypeForPath } from '@/utils/mimeTypes'
   import { buildResponsePath, parseResponseUrl } from '@/utils/responseUrl'
 
@@ -30,6 +31,7 @@
   let activePanel = $state(null)
   let previewOpen = $state(false)
   let toasts = $state([])
+  let editorSelection = $state('')
   let bodyLength = $derived(encoder.encode(code).length)
 
   let nextToastId = 1
@@ -101,6 +103,25 @@
     window.open(url, '_blank', 'noopener')
   }
 
+  function selectedText(target) {
+    if (target?.closest?.('.monaco-editor')) return editorSelection
+
+    const controlSelection = getTextControlSelection(target)
+    if (controlSelection !== null) return controlSelection
+
+    return window.getSelection()?.toString() ?? ''
+  }
+
+  function openSelectionInCyberChef(target) {
+    const selection = selectedText(target)
+    if (!selection) {
+      showToast('No text selected', 'Select some text before opening CyberChef.', 'warning', 3000)
+      return
+    }
+
+    window.open(buildCyberChefUrl(selection), '_blank', 'noopener')
+  }
+
   function languageForResponse(filenameValue, responseHeaders) {
     const contentType = responseHeaders
       .find(([name]) => name.trim().toLowerCase() === 'content-type')?.[1]
@@ -166,6 +187,18 @@
     if (
       (event.ctrlKey || event.metaKey) &&
       !event.altKey &&
+      event.shiftKey &&
+      event.key.toLowerCase() === 's'
+    ) {
+      event.preventDefault()
+      event.stopPropagation()
+      if (!event.repeat) openSelectionInCyberChef(event.target)
+      return
+    }
+
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      !event.altKey &&
       !event.shiftKey &&
       event.key === 'Enter'
     ) {
@@ -228,6 +261,7 @@
       {previewResponseUrl}
       onlanguagechange={setLanguage}
       onfilename={setFilename}
+      onselectionchange={(selection) => (editorSelection = selection)}
       ontoast={showToast}
     />
 

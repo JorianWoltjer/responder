@@ -21,6 +21,7 @@
     previewResponseUrl,
     onlanguagechange,
     onfilename,
+    onselectionchange,
     ontoast
   } = $props()
 
@@ -103,12 +104,14 @@
 
   function updateSelectedByteCount(editor) {
     const model = editor.getModel()
-    selectedByteCount = model
-      ? (editor.getSelections() || []).reduce(
-          (total, selection) => total + encoder.encode(model.getValueInRange(selection)).length,
-          0
-        )
-      : 0
+    const selectedValues = model
+      ? (editor.getSelections() || []).map((selection) => model.getValueInRange(selection))
+      : []
+    selectedByteCount = selectedValues.reduce(
+      (total, value) => total + encoder.encode(value).length,
+      0
+    )
+    onselectionchange?.(selectedValues.filter(Boolean).join('\n'))
   }
 
   function disposeEditorResources() {
