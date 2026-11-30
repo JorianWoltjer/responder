@@ -46,6 +46,7 @@
         type="text"
         inputmode="url"
         placeholder="https://gist.github.com/user/gist-id"
+        autocomplete="off"
         spellcheck="false"
         aria-invalid={touched && invalid}
         aria-describedby={touched && invalid

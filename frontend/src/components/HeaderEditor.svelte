@@ -2,6 +2,7 @@
   import { tick } from 'svelte'
   import {
     CORS_HEADERS,
+    HEADER_ALIAS,
     HTTP_HEADERS,
     getHttpHeaderDocsUrl,
     getHttpHeaderExample,
@@ -110,10 +111,7 @@
     if (corsEnabled) {
       next = next.filter((row) => !Object.hasOwn(CORS_HEADERS, row.values[0]))
     } else {
-      next = [
-        ...Object.entries(CORS_HEADERS).map((values) => createRow(values)),
-        ...next
-      ]
+      next = [...Object.entries(CORS_HEADERS).map((values) => createRow(values)), ...next]
     }
     const draft = rows.at(-1) ?? createRow()
     publish([...next, draft])
@@ -155,6 +153,7 @@
             class:last-row={isInputRow}
             style:grid-row={index + 1}
             aria-label={`Header ${index + 1} name`}
+            autocomplete="off"
             list="header-names"
             placeholder={isInputRow ? 'Add header…' : 'Header name'}
             value={row.values[0]}
@@ -168,6 +167,7 @@
             class:last-row={isInputRow}
             style:grid-row={index + 1}
             aria-label={`Header ${index + 1} value`}
+            autocomplete="off"
             list={valueSuggestions.length ? `header-values-${index}` : undefined}
             placeholder={valueExample || 'Value'}
             value={row.values[1]}
@@ -223,7 +223,7 @@
 
   <datalist id="header-names">
     {#each HTTP_HEADERS as header (header)}
-      <option value={header}></option>
+      <option value={header} label={HEADER_ALIAS[header.toLowerCase()]}></option>
     {/each}
   </datalist>
 </section>
@@ -318,8 +318,7 @@
     border-bottom: 1px solid var(--border);
     color: var(--text-subtle);
     background:
-      linear-gradient(rgba(255, 255, 255, 0.018), rgba(255, 255, 255, 0.018)),
-      var(--surface-inset);
+      linear-gradient(rgba(255, 255, 255, 0.018), rgba(255, 255, 255, 0.018)), var(--surface-inset);
     font-size: 0.78rem;
     font-weight: 650;
     letter-spacing: 0.06em;

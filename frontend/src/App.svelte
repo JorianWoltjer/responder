@@ -6,7 +6,9 @@
   import ResponseDelivery from '@/components/ResponseDelivery.svelte'
   import ToastRegion from '@/components/ToastRegion.svelte'
   import { buildCyberChefUrl, getTextControlSelection } from '@/utils/cyberChef'
+  import { DEFAULT_CSRF_REQUEST } from '@/utils/csrfPoc'
   import { getContentTypeForExtension, getContentTypeForPath } from '@/utils/mimeTypes'
+  import { loadResponseDraft, saveResponseDraft } from '@/utils/responseDraft'
   import { buildResponsePath, parseResponseUrl } from '@/utils/responseUrl'
 
   const LANGUAGE_EXTENSIONS = {
@@ -20,16 +22,18 @@
   const initialDelay = 0
   const initialHeaders = [['Content-Type', 'text/html; charset=utf-8']]
   const encoder = new TextEncoder()
+  const savedDraft = loadResponseDraft()
 
-  let code = $state(initialCode)
-  let gistUrl = $state('')
-  let language = $state('html')
-  let filename = $state(initialFilename)
-  let status = $state(initialStatus)
-  let delay = $state(initialDelay)
-  let headers = $state(initialHeaders.map((row) => [...row]))
-  let activePanel = $state(null)
-  let previewOpen = $state(false)
+  let code = $state(savedDraft?.code ?? initialCode)
+  let gistUrl = $state(savedDraft?.gistUrl ?? '')
+  let language = $state(savedDraft?.language ?? 'html')
+  let filename = $state(savedDraft?.filename ?? initialFilename)
+  let status = $state(savedDraft?.status ?? initialStatus)
+  let delay = $state(savedDraft ? savedDraft.delay : initialDelay)
+  let headers = $state((savedDraft?.headers ?? initialHeaders).map((row) => [...row]))
+  let activePanel = $state(savedDraft?.activePanel ?? null)
+  let previewOpen = $state(savedDraft?.previewOpen ?? false)
+  let csrfRequest = $state(savedDraft?.csrfRequest ?? DEFAULT_CSRF_REQUEST)
   let toasts = $state([])
   let editorSelection = $state('')
   let bodyLength = $derived(encoder.encode(code).length)
@@ -74,6 +78,21 @@
     origin: responseOrigin
   })
   let dirty = $derived(url !== initialUrl)
+
+  $effect(() => {
+    saveResponseDraft({
+      code,
+      gistUrl,
+      language,
+      filename,
+      status,
+      delay,
+      headers,
+      activePanel,
+      previewOpen,
+      csrfRequest
+    })
+  })
 
   function setContentType(contentType) {
     if (!contentType) return
@@ -137,7 +156,11 @@
       ['js', 'mjs', 'cjs'].includes(extension)
     )
       return 'javascript'
-    if (contentType === 'application/json' || contentType?.endsWith('+json') || extension === 'json')
+    if (
+      contentType === 'application/json' ||
+      contentType?.endsWith('+json') ||
+      extension === 'json'
+    )
       return 'json'
     if (
       contentType === 'application/xml' ||
@@ -258,6 +281,7 @@
       bind:activePanel
       bind:previewOpen
       bind:gistUrl
+      bind:csrfRequest
       {previewResponseUrl}
       onlanguagechange={setLanguage}
       onfilename={setFilename}

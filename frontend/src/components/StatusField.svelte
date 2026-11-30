@@ -24,7 +24,16 @@
 <label class="status-field">
   <span class="label">Status</span>
   <span class="status-control">
-    <input type="number" min="100" max="699" value={status} oninput={update} onblur={normalize} />
+    <input
+      type="number"
+      min="100"
+      max="699"
+      value={status}
+      autocomplete="off"
+      onfocus={(event) => event.currentTarget.select()}
+      oninput={update}
+      onblur={normalize}
+    />
     <span class="reason">{reason}</span>
   </span>
 </label>

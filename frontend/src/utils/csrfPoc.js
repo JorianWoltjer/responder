@@ -1,5 +1,8 @@
 // v1: urlencoded, multipart, and JSON bodies, query params — no cookie fields.
 
+export const DEFAULT_CSRF_REQUEST =
+  'POST /path HTTP/1.1\nHost: example.com\nContent-Type: application/x-www-form-urlencoded\n\nname=value'
+
 export function htmlAttr(value) {
   return Array.from(String(value))
     .map((char) => {

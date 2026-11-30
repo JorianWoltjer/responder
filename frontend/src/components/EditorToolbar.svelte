@@ -63,6 +63,7 @@
       <select
         class="syntax-select"
         value={language}
+        autocomplete="off"
         onchange={changeLanguage}
         aria-keyshortcuts="Control+Alt+L Meta+Alt+L"
         bind:this={languageSelect}

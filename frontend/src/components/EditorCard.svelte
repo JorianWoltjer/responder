@@ -20,6 +20,7 @@
     activePanel = $bindable(null),
     previewOpen = $bindable(false),
     gistUrl = $bindable(''),
+    csrfRequest = $bindable(''),
     previewResponseUrl,
     onlanguagechange,
     onfilename,
@@ -210,7 +211,7 @@
   </div>
 
   {#if activePanel === 'csrf'}
-    <CsrfPanel ongenerate={generateCsrf} {ontoast} />
+    <CsrfPanel bind:csrfRequest ongenerate={generateCsrf} {ontoast} />
   {:else if activePanel === 'gist'}
     <GistPanel bind:gistUrl onfile={onfilename} />
   {/if}

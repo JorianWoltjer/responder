@@ -1,23 +1,20 @@
 <script>
-  import { buildCsrfFormHtml, parseRequest } from '@/utils/csrfPoc'
+  import { DEFAULT_CSRF_REQUEST, buildCsrfFormHtml, parseRequest } from '@/utils/csrfPoc'
   import Icon from './Icon.svelte'
 
-  let { ongenerate, ontoast } = $props()
+  let { csrfRequest = $bindable(DEFAULT_CSRF_REQUEST), ongenerate, ontoast } = $props()
 
-  const exampleRequest =
-    'POST /path HTTP/1.1\nHost: example.com\nContent-Type: application/x-www-form-urlencoded\n\nname=value'
-  const placeholder = `${exampleRequest}\n\n--- or “Copy as fetch” ---\n\nfetch(...)`
+  const placeholder = `${DEFAULT_CSRF_REQUEST}\n\n--- or “Copy as fetch” ---\n\nfetch(...)`
 
-  let rawRequest = $state(exampleRequest)
   let lastGeneratedRequest = $state(null)
   let generationPending = $derived(
-    lastGeneratedRequest === null || rawRequest !== lastGeneratedRequest
+    lastGeneratedRequest === null || csrfRequest !== lastGeneratedRequest
   )
 
   function generate() {
     try {
-      ongenerate?.(buildCsrfFormHtml(parseRequest(rawRequest)))
-      lastGeneratedRequest = rawRequest
+      ongenerate?.(buildCsrfFormHtml(parseRequest(csrfRequest)))
+      lastGeneratedRequest = csrfRequest
     } catch (error) {
       ontoast?.(
         'Could not parse request',
@@ -45,13 +42,13 @@
 <div class="subpanel csrf-panel">
   <div class="csrf-input-wrap">
     <textarea
-      bind:value={rawRequest}
+      bind:value={csrfRequest}
       {placeholder}
+      autocomplete="off"
       spellcheck="false"
       aria-label="Raw HTTP request"
       aria-keyshortcuts="Control+Enter Meta+Enter"
-      onkeydown={handleKeydown}
-    ></textarea>
+      onkeydown={handleKeydown}></textarea>
     <button
       class="primary-button compact csrf-generate-button"
       class:quiet={!generationPending}

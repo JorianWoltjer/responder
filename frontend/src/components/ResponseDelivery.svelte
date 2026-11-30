@@ -60,6 +60,7 @@
           value={filename}
           placeholder="poc.html"
           aria-label="Response path"
+          autocomplete="off"
           oninput={updateFilename}
         />
       </span>
@@ -74,6 +75,7 @@
           min="0"
           max="300000"
           aria-label="Response delay in milliseconds"
+          autocomplete="off"
         />
         <span>ms</span>
       </span>
@@ -84,6 +86,7 @@
       value={url}
       readonly
       aria-label="Generated response URL"
+      autocomplete="off"
       title="Paste a response URL to load it"
       onfocus={selectUrl}
       onpaste={pasteUrl}
