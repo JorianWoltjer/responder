@@ -1,8 +1,10 @@
 <script>
   import { onDestroy } from 'svelte'
-  import { emmetCSS, emmetHTML } from 'emmet-monaco-es'
+  import { emmetCSS } from 'emmet-monaco-es'
   import { useMonacoEx } from 'monaco-editor-ex'
   import { SNIPPETS } from '@/utils/snippets'
+  import { registerEmbeddedScriptRename } from '@/utils/embeddedScriptRename'
+  import { registerHtmlEmmet } from '@/utils/htmlEmmet'
   import { registerSvgAutocomplete } from '@/utils/svgComplete'
   import { registerSvgEmmet } from '@/utils/svgEmmet'
   import { registerXmlEmbeddedCompletions } from '@/utils/xmlEmbeddedCompletions'
@@ -133,13 +135,14 @@
     monaco.editor.setModelLanguage(editor.getModel(), 'css')
     registerXmlEmbeddedLanguages(monaco)
     registerXmlEmbeddedCompletions(monaco)
+    registerEmbeddedScriptRename(monaco)
     monaco.editor.setModelLanguage(editor.getModel(), languageId)
     registerSvgEmmet(monaco)
     registerSvgAutocomplete(monaco)
 
     updateSelectedByteCount(editor)
     editorResources = [
-      emmetHTML(monaco, ['html'], emmetOptions),
+      registerHtmlEmmet(monaco, ['html'], emmetOptions),
       emmetCSS(monaco, ['css'], emmetOptions),
       editor.onDidChangeCursorSelection(() => updateSelectedByteCount(editor)),
       editor.onDidChangeModelContent(() => updateSelectedByteCount(editor)),

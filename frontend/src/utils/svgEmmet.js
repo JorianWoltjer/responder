@@ -187,7 +187,12 @@ export function svgEmmetExpansions(abbreviation, { syntax = 'html', insideSvg = 
 }
 
 export function provideSvgCompletions(monaco, model, position, language) {
-  if (embeddedLanguageAtPosition(model, position)) return
+  if (
+    embeddedLanguageAtPosition(model, position, () =>
+      monaco.editor.tokenize(model.getValue(), model.getLanguageId())
+    )
+  )
+    return
 
   const markup = markupModelContextAt(model, position, { language })
   if (markup.position !== 'text') return
