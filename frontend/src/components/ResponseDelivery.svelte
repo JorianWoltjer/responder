@@ -46,8 +46,24 @@
     }
   }
 
+  function handleKeydown(event) {
+    if (
+      (!event.ctrlKey && !event.metaKey) ||
+      event.altKey ||
+      event.shiftKey ||
+      event.key.toLowerCase() !== 'j'
+    )
+      return
+
+    event.preventDefault()
+    event.stopPropagation()
+    if (!event.repeat) copyUrl()
+  }
+
   onDestroy(() => clearTimeout(copiedTimer))
 </script>
+
+<svelte:window onkeydowncapture={handleKeydown} />
 
 <section class="delivery" aria-labelledby="delivery-title">
   <h2 id="delivery-title">Response URL</h2>
@@ -91,7 +107,14 @@
       onfocus={selectUrl}
       onpaste={pasteUrl}
     />
-    <button type="button" onclick={copyUrl} title="Copy full URL" aria-label="Copy full URL">
+    <button
+      class:copied
+      type="button"
+      onclick={copyUrl}
+      title="Copy full URL (Ctrl+J)"
+      aria-label="Copy full URL"
+      aria-keyshortcuts="Control+J Meta+J"
+    >
       <Icon name={copied ? 'check' : 'copy'} size={17} />
     </button>
     <button class="open-response-button" type="button" onclick={onopen}>
@@ -240,7 +263,8 @@
     background: transparent;
   }
 
-  .url-box button:hover {
+  .url-box button:hover,
+  .url-box button.copied {
     color: var(--accent);
     background: rgba(94, 232, 139, 0.05);
   }

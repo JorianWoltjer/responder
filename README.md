@@ -22,6 +22,7 @@ With Responder, you have a super quick **web UI** that generates a permanent URL
   | Shortcut | Action |
   | --- | --- |
   | <kbd>Ctrl</kbd> + <kbd>Enter</kbd> | Submit |
+  | <kbd>Ctrl</kbd> + <kbd>J</kbd> | Copy the response URL |
   | <kbd>Ctrl</kbd> + <kbd>P</kbd> | Toggle the preview |
   | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>L</kbd> | Open the language picker |
   | <kbd>Ctrl</kbd> + <kbd>S</kbd> | Format the editor |
