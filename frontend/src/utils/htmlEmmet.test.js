@@ -1,26 +1,32 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { withoutEmbeddedLanguageCompletions } from './htmlEmmet.js'
+import { withHtmlEmmetContext } from './htmlEmmet.js'
 
-function harness(modelLanguage = 'html') {
+const SCRIPT_TOKENS = [
+  { offset: 0, language: 'html' },
+  { offset: 8, language: 'javascript' },
+  { offset: 11, language: 'html' }
+]
+
+function harness({
+  modelLanguage = 'html',
+  source = '<script>div</script>',
+  tokens = SCRIPT_TOKENS
+} = {}) {
   let calls = 0
   const model = {
     getLanguageId: () => 'html',
     getLanguageIdAtPosition: () => modelLanguage,
-    getValue: () => '<script>div</script>'
+    getValue: () => source,
+    getVersionId: () => 1,
+    getOffsetAt: (position) => position.column - 1
   }
   const monaco = {
     editor: {
-      tokenize: () => [
-        [
-          { offset: 0, language: 'html' },
-          { offset: 8, language: 'javascript' },
-          { offset: 11, language: 'html' }
-        ]
-      ]
+      tokenize: () => [tokens]
     }
   }
-  const provider = withoutEmbeddedLanguageCompletions(monaco, {
+  const provider = withHtmlEmmetContext(monaco, {
     triggerCharacters: ['.'],
     provideCompletionItems() {
       calls++
@@ -32,7 +38,7 @@ function harness(modelLanguage = 'html') {
 }
 
 test('suppresses HTML Emmet in embedded JavaScript', () => {
-  const { model, provider, calls } = harness('javascript')
+  const { model, provider, calls } = harness({ modelLanguage: 'javascript' })
   assert.equal(provider.provideCompletionItems(model, { lineNumber: 1, column: 11 }), undefined)
   assert.equal(calls(), 0)
 })
@@ -43,9 +49,41 @@ test('uses synchronous tokenization when embedded model tokens are stale', () =>
   assert.equal(calls(), 0)
 })
 
-test('keeps HTML Emmet in outer markup', () => {
-  const { model, provider, calls } = harness()
-  const result = provider.provideCompletionItems(model, { lineNumber: 1, column: 3 })
+test('suppresses HTML Emmet outside text content', () => {
+  const sources = [
+    '<di',
+    '<div sty',
+    '<div style="col',
+    '<div></di',
+    '<!-- comment',
+    '<![CDATA[data',
+    '<!DOCTYPE html'
+  ]
+
+  for (const source of sources) {
+    const { model, provider, calls } = harness({
+      source,
+      tokens: [{ offset: 0, language: 'html' }]
+    })
+    assert.equal(
+      provider.provideCompletionItems(model, { lineNumber: 1, column: source.length + 1 }),
+      undefined,
+      source
+    )
+    assert.equal(calls(), 0, source)
+  }
+})
+
+test('keeps HTML Emmet in text content', () => {
+  const source = '<p>di'
+  const { model, provider, calls } = harness({
+    source,
+    tokens: [{ offset: 0, language: 'html' }]
+  })
+  const result = provider.provideCompletionItems(model, {
+    lineNumber: 1,
+    column: source.length + 1
+  })
   assert.equal(result.suggestions[0].label, 'div')
   assert.equal(provider.triggerCharacters[0], '.')
   assert.equal(calls(), 1)

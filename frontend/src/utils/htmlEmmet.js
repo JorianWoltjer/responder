@@ -1,7 +1,8 @@
 import { emmetHTML } from 'emmet-monaco-es'
 import { embeddedLanguageAtPosition } from './embeddedLanguage.js'
+import { markupModelContextAt } from './markupContext.js'
 
-export function withoutEmbeddedLanguageCompletions(monaco, provider) {
+export function withHtmlEmmetContext(monaco, provider) {
   return {
     ...provider,
     provideCompletionItems(model, position, ...args) {
@@ -9,6 +10,10 @@ export function withoutEmbeddedLanguageCompletions(monaco, provider) {
         monaco.editor.tokenize(model.getValue(), model.getLanguageId())
       )
       if (embeddedLanguage) return
+
+      const markup = markupModelContextAt(model, position, { language: 'html' })
+      if (markup.position !== 'text') return
+
       return provider.provideCompletionItems.call(provider, model, position, ...args)
     }
   }
@@ -19,7 +24,7 @@ export function registerHtmlEmmet(monaco, languages = ['html'], options) {
   languagesFacade.registerCompletionItemProvider = (language, provider) =>
     monaco.languages.registerCompletionItemProvider(
       language,
-      withoutEmbeddedLanguageCompletions(monaco, provider)
+      withHtmlEmmetContext(monaco, provider)
     )
 
   const monacoFacade = Object.create(monaco)
